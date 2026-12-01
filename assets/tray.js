@@ -4,9 +4,10 @@
   var C = window.TRAY_CONFIG || {};
   var MAX_ITEMS = C.MAX_ITEMS || 5;
   var MAX_BYTES = C.MAX_BYTES || 100 * 1024 * 1024;
+  var LINK_TTL = 7 * 24 * 60 * 60; // seconds
 
   var $ = function (id) { return document.getElementById(id); };
-  var slotsEl = $("slots"), drop = $("drop"), input = $("file"), dropLabel = $("drop-label");
+  var slotsEl = $("slots"), input = $("file"), addLabel = $("add-label");
   var toastEl = $("toast"), toastTimer;
 
   $("lock-btn").addEventListener("click", function () {
@@ -30,9 +31,9 @@
   function ago(iso) {
     var s = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
     if (s < 60) return "just now";
-    if (s < 3600) return Math.floor(s / 60) + "m ago";
-    if (s < 86400) return Math.floor(s / 3600) + "h ago";
-    return Math.floor(s / 86400) + "d ago";
+    if (s < 3600) return Math.floor(s / 60) + " min ago";
+    if (s < 86400) return Math.floor(s / 3600) + " h ago";
+    return Math.floor(s / 86400) + " d ago";
   }
 
   // Stored as "<timestamp>__<original name>" so names can repeat and order is stable.
@@ -40,15 +41,13 @@
     var i = path.indexOf("__");
     return i === -1 ? path : path.slice(i + 2);
   }
-
   function safeName(name) {
     return name.replace(/[^\w.\- ()]+/g, "_").slice(0, 120) || "file";
   }
 
   if (!C.SUPABASE_URL || !C.SUPABASE_ANON_KEY || !window.supabase) {
-    slotsEl.innerHTML = '<li class="slot empty"><span class="mono">—</span><span class="name">Storage isn’t connected yet. Fill in assets/config.js (see SETUP.md).</span></li>';
-    drop.style.opacity = "0.4";
-    drop.style.pointerEvents = "none";
+    slotsEl.innerHTML = '<li class="slot empty"><span class="fname">Storage isn’t connected. Fill in assets/config.js (see SETUP.md).</span></li>';
+    input.disabled = true;
     return;
   }
 
@@ -64,50 +63,63 @@
     render();
   }
 
+  /* One row in focus at a time: pointer or keyboard. */
+  function setOn(li) {
+    Array.prototype.forEach.call(slotsEl.children, function (x) { x.classList.toggle("on", x === li); });
+    slotsEl.classList.toggle("has-on", !!li);
+  }
+  slotsEl.addEventListener("mouseleave", function () { setOn(null); });
+  slotsEl.addEventListener("focusout", function (e) { if (!slotsEl.contains(e.relatedTarget)) setOn(null); });
+
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+
   function render() {
     var used = items.reduce(function (a, b) { return a + b.size; }, 0);
     var pct = Math.min(100, (used / MAX_BYTES) * 100);
-    $("used").textContent = fmt(used) + " / " + fmt(MAX_BYTES);
-    $("count").textContent = items.length + " / " + MAX_ITEMS;
+    var full = items.length >= MAX_ITEMS;
+    $("used").textContent = items.length + " of " + MAX_ITEMS + " · " + fmt(used) + " of " + fmt(MAX_BYTES);
     var bar = $("bar");
     bar.querySelector("i").style.width = pct + "%";
     bar.setAttribute("aria-valuenow", Math.round(pct));
-    bar.classList.toggle("hot", pct > 85 || items.length >= MAX_ITEMS);
+    $("meter").classList.toggle("hot", pct > 85 || full);
 
     slotsEl.innerHTML = "";
-    // Newest on top; the oldest (next out) is flagged when the tray is full.
-    var view = items.slice().reverse();
+    var view = items.slice().reverse(); // newest first
     for (var n = 0; n < MAX_ITEMS; n++) {
-      var li = document.createElement("li");
       var it = view[n];
-      var idx = String(n + 1).padStart(2, "0");
+      var li = el("li", "slot");
+      li.appendChild(el("span", "idx mono", String(n + 1).padStart(2, "0")));
       if (!it) {
-        li.className = "slot empty";
-        li.innerHTML = '<span class="mono">' + idx + '</span><span class="name">Empty</span>';
-      } else {
-        li.className = "slot";
-        var isNext = items.length >= MAX_ITEMS && it === items[0];
-        var num = document.createElement("span"); num.className = "mono"; num.textContent = idx;
-        var name = document.createElement("span"); name.className = "name"; name.textContent = displayName(it.path); name.title = displayName(it.path);
-        var meta = document.createElement("span"); meta.className = "mono muted size";
-        meta.textContent = fmt(it.size) + " · " + ago(it.created);
-        if (isNext) { var nx = document.createElement("span"); nx.className = "next"; nx.textContent = " · next out"; meta.appendChild(nx); }
-        var btn = document.createElement("button"); btn.className = "dl"; btn.type = "button"; btn.textContent = "Download";
-        btn.setAttribute("aria-label", "Download " + displayName(it.path));
-        btn.addEventListener("click", download.bind(null, it, btn));
-        var share = document.createElement("button"); share.className = "dl icon"; share.type = "button";
-        share.setAttribute("aria-label", "Copy a public link to " + displayName(it.path));
-        share.title = "Copy public link (valid 7 days)";
-        share.innerHTML = LINK_ICON;
-        share.addEventListener("click", shareLink.bind(null, it, share));
-        li.append(num, name, meta, share, btn);
+        li.classList.add("empty");
+        li.appendChild(el("span", "fname", "Empty"));
+        slotsEl.appendChild(li);
+        continue;
       }
+      var name = displayName(it.path);
+      var f = el("span", "fname", name); f.title = name;
+      var meta = el("span", "meta mono", fmt(it.size) + " · " + ago(it.created));
+      if (full && it === items[0]) meta.appendChild(el("span", "out", " · leaves next"));
+
+      var acts = el("span", "acts mono");
+      var share = el("button", null, "Copy link"); share.type = "button";
+      share.setAttribute("aria-label", "Copy a link to " + name + ", valid 7 days");
+      share.addEventListener("click", shareLink.bind(null, it, share));
+      var dl = el("button", null, "Download"); dl.type = "button";
+      dl.setAttribute("aria-label", "Download " + name);
+      dl.addEventListener("click", download.bind(null, it, dl));
+      acts.append(share, dl);
+
+      li.append(f, acts, meta);
+      li.addEventListener("mouseenter", setOn.bind(null, li));
+      li.addEventListener("focusin", setOn.bind(null, li));
       slotsEl.appendChild(li);
     }
   }
-
-  var LINK_ICON = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/></svg>';
-  var LINK_TTL = 7 * 24 * 60 * 60; // seconds
 
   async function copyText(text) {
     try { await navigator.clipboard.writeText(text); return true; }
@@ -124,19 +136,18 @@
     btn.disabled = true;
     var res = await store.createSignedUrl(it.path, LINK_TTL, { download: displayName(it.path) });
     btn.disabled = false;
-    if (res.error || !res.data) { toast("Couldn’t create a link: " + (res.error ? res.error.message : "unknown error"), true); load(); return; }
-    var url = res.data.signedUrl;
-    if (await copyText(url)) {
-      btn.classList.add("ok");
-      setTimeout(function () { btn.classList.remove("ok"); }, 1600);
-      toast("Link copied. Works for 7 days, or until the file leaves the tray.");
+    if (res.error || !res.data) { toast("Couldn’t make a link: " + (res.error ? res.error.message : "unknown error"), true); load(); return; }
+    if (await copyText(res.data.signedUrl)) {
+      btn.textContent = "Copied";
+      setTimeout(function () { btn.textContent = "Copy link"; }, 1600);
+      toast("Link copied. It works for 7 days, or until the file leaves the tray.");
     } else {
-      window.prompt("Copy this link:", url);
+      window.prompt("Copy this link:", res.data.signedUrl);
     }
   }
 
   async function download(it, btn) {
-    btn.disabled = true; btn.textContent = "…";
+    btn.disabled = true; btn.textContent = "Downloading";
     var res = await store.download(it.path);
     btn.disabled = false; btn.textContent = "Download";
     if (res.error) { toast("Download failed: " + res.error.message, true); load(); return; }
@@ -147,14 +158,15 @@
     setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
   }
 
+  var busy = false;
   async function upload(file) {
-    if (!file) return;
+    if (!file || busy) return;
     if (file.size > MAX_BYTES) { toast("That file is over 100 MB.", true); return; }
 
-    drop.classList.add("busy"); dropLabel.textContent = "Uploading";
+    busy = true; addLabel.textContent = "Adding " + file.name;
     await load(); // work from the freshest list
 
-    // Queue: drop the oldest until the new file fits on both count and size.
+    // Remove the oldest until the new file fits on both count and size.
     var evict = [], keep = items.slice();
     var used = keep.reduce(function (a, b) { return a + b.size; }, 0);
     while (keep.length && (keep.length >= MAX_ITEMS || used + file.size > MAX_BYTES)) {
@@ -163,32 +175,28 @@
 
     var path = Date.now() + "__" + safeName(file.name);
     var up = await store.upload(path, file, { contentType: file.type || "application/octet-stream", upsert: false });
-    if (up.error) {
-      drop.classList.remove("busy"); dropLabel.textContent = "Drop a file";
-      toast("Upload failed: " + up.error.message, true);
-      return;
-    }
+    busy = false; addLabel.textContent = "Add a file";
+    if (up.error) { toast("Couldn’t add it: " + up.error.message, true); return; }
 
     if (evict.length) {
       var rm = await store.remove(evict.map(function (e) { return e.path; }));
-      if (rm.error) toast("Uploaded, but couldn’t remove the oldest item: " + rm.error.message, true);
-      else toast("Added " + file.name + ". Removed " + evict.map(function (e) { return displayName(e.path); }).join(", ") + ".");
+      if (rm.error) toast("Added, but couldn’t remove the oldest file: " + rm.error.message, true);
+      else toast("Added " + file.name + ". " + evict.map(function (e) { return displayName(e.path); }).join(", ") + " left to make room.");
     } else {
       toast("Added " + file.name + ".");
     }
-
-    drop.classList.remove("busy"); dropLabel.textContent = "Drop a file";
     load();
   }
 
   input.addEventListener("change", function () { upload(input.files[0]); input.value = ""; });
-  ["dragenter", "dragover"].forEach(function (t) {
-    drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.add("over"); });
-  });
-  ["dragleave", "drop"].forEach(function (t) {
-    drop.addEventListener(t, function (e) { e.preventDefault(); drop.classList.remove("over"); });
-  });
-  drop.addEventListener("drop", function (e) {
+
+  // The whole page is the drop zone.
+  var depth = 0;
+  window.addEventListener("dragenter", function (e) { e.preventDefault(); depth++; document.body.classList.add("dropping"); });
+  window.addEventListener("dragover", function (e) { e.preventDefault(); });
+  window.addEventListener("dragleave", function () { if (--depth <= 0) { depth = 0; document.body.classList.remove("dropping"); } });
+  window.addEventListener("drop", function (e) {
+    e.preventDefault(); depth = 0; document.body.classList.remove("dropping");
     var f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
     if (f) upload(f);
   });

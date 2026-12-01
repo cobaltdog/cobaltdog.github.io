@@ -3,105 +3,67 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Trishit Dedhia — Under construction</title>
-  <meta name="description" content="Trishit Dedhia, aerospace engineer. The website is temporarily under construction.">
-  <meta name="theme-color" content="#f2f0eb">
-  <link rel="preconnect" href="https://api.fontshare.com">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <title>Trishit Dedhia</title>
+  <meta name="description" content="Trishit Dedhia is a final-year aerospace engineering student at NTU Singapore. This site is being rebuilt.">
+  <meta name="author" content="Trishit Dedhia">
+  <meta property="og:title" content="Trishit Dedhia">
+  <meta property="og:description" content="Final-year aerospace engineering student at NTU Singapore.">
+  <meta property="og:url" content="https://trishitdedhia.com/">
+  <meta property="og:type" content="profile">
+  <link rel="canonical" href="https://trishitdedhia.com/">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='5' y='5' width='6' height='6' fill='%23FF4F00'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B0B0A" media="(prefers-color-scheme: dark)">
+  <script>try{var t=sessionStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(_){}</script>
+  <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/style.css">
+  <script type="application/ld+json">
+  {"@context":"https://schema.org","@type":"Person","name":"Trishit Dedhia","url":"https://trishitdedhia.com/",
+   "jobTitle":"Aerospace Engineering Student","affiliation":{"@type":"CollegeOrUniversity","name":"Nanyang Technological University"},
+   "sameAs":["https://www.linkedin.com/in/trishitdedhia"]}
+  </script>
 </head>
 <body>
-  <header class="top">
-    <a class="wordmark" href="/">Trishit Dedhia<span>.</span></a>
-    <div class="top-right">
-      <span class="mono muted" id="clock" aria-hidden="true">SGT --:--</span>
-      <button class="icon-btn" id="tray-btn" type="button" aria-label="Open the tray (password required)" aria-haspopup="dialog">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
-          <path d="M3 13h5l1.5 3h5L16 13h5"/>
-          <path d="M3 13l2.5-8h13L21 13v6H3z"/>
-        </svg>
-      </button>
-    </div>
+  <header class="bar">
+    <a class="name" href="/">Trishit Dedhia</a>
+    <button class="action mono" id="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   </header>
 
   <main>
-    <section class="hero" aria-labelledby="title">
-      <p class="hero-index mono muted">(01) — Status</p>
-      <h1 class="hero-title" id="title">
-        <span class="line"><span>Website</span></span>
-        <span class="line"><span>under temporary</span></span>
-        <span class="line"><span>construction<span class="dot">.</span></span></span>
-      </h1>
-      <div class="hero-meta">
-        <p class="lede">A new site is being built. Check back soon.</p>
-        <div class="status">
-          <span class="mono muted">Build in progress</span>
-          <div class="progress" role="presentation"></div>
-        </div>
-      </div>
-    </section>
+    <p class="statement rise">I’m Trishit, a final-year aerospace engineering student at NTU Singapore.</p>
+    <p class="support rise">I’m rebuilding this site so it shows my work properly. Until it’s ready, the quickest way to see it is to ask me.</p>
+    <div class="rise"><button class="cue" id="talk-cue" type="button">Let’s talk <span class="arrow" aria-hidden="true">→</span></button></div>
   </main>
 
-  <footer class="foot mono muted">
-    <span>© <span id="year">2026</span> Trishit Dedhia</span>
+  <footer class="foot mono">
     <span>Singapore</span>
+    <span>© <span id="year">2026</span></span>
   </footer>
 
-  <dialog id="lock" aria-labelledby="lock-title">
-    <div class="dialog-head mono">
-      <span>Tray / Locked</span>
-      <button class="close" type="button" id="lock-close">Close ✕</button>
-    </div>
-    <form class="dialog-body" id="lock-form" method="dialog" novalidate>
-      <h2 id="lock-title">Enter password</h2>
-      <label for="pw" class="sr-only">Password</label>
-      <div class="field">
-        <input id="pw" type="password" autocomplete="off" inputmode="text" required>
-        <button type="submit" class="mono">Unlock →</button>
-      </div>
-      <p class="error mono" id="pw-error" role="alert"></p>
-    </form>
-  </dialog>
+  <nav class="menu" id="menu" aria-label="Menu" inert>
+    <ol id="menu-list">
+      <li class="item" id="i-talk">
+        <button class="row" type="button" aria-expanded="false" aria-controls="talk-detail"><span class="idx mono">01</span>Let’s talk</button>
+        <div class="detail" id="talk-detail"><div><div class="inner">
+          <span><a href="mailto:trishitdedhia@gmail.com">trishitdedhia@gmail.com</a> <button class="copy mono ink-3" type="button" id="copy-email" data-copy="trishitdedhia@gmail.com">copy</button></span>
+        </div></div></div>
+      </li>
+      <li class="item" id="i-tray">
+        <button class="row" type="button" aria-expanded="false" aria-controls="tray-detail"><span class="idx mono">02</span>Open the tray</button>
+        <div class="detail" id="tray-detail"><div><div class="inner">
+          <form class="pw" id="pw-form" novalidate>
+            <label for="pw" class="sr-only">Tray password</label>
+            <input id="pw" type="password" placeholder="password" autocomplete="off" required>
+            <span class="msg mono" id="pw-msg" role="alert"></span>
+          </form>
+        </div></div></div>
+      </li>
+      <li class="item" id="i-lights">
+        <button class="row" type="button" id="lights"><span class="idx mono">03</span><span id="lights-label">Lights off</span></button>
+      </li>
+    </ol>
+  </nav>
 
-  <script>
-    (function () {
-      // NOTE: this gate is client-side only. It keeps casual visitors out; it is not security.
-      var PASSWORD = "123";
-      var dlg = document.getElementById("lock");
-      var form = document.getElementById("lock-form");
-      var pw = document.getElementById("pw");
-      var err = document.getElementById("pw-error");
-
-      document.getElementById("year").textContent = new Date().getFullYear();
-
-      var clock = document.getElementById("clock");
-      function tick() {
-        var t = new Date().toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: "Asia/Singapore" });
-        clock.textContent = "SGT " + t;
-      }
-      tick(); setInterval(tick, 15000);
-
-      document.getElementById("tray-btn").addEventListener("click", function () {
-        err.textContent = ""; pw.value = "";
-        dlg.showModal(); pw.focus();
-      });
-      document.getElementById("lock-close").addEventListener("click", function () { dlg.close(); });
-
-      form.addEventListener("submit", function (e) {
-        e.preventDefault();
-        if (pw.value === PASSWORD) {
-          try { sessionStorage.setItem("tray-unlocked", "1"); } catch (_) {}
-          location.href = "/tray/";
-        } else {
-          err.textContent = "Incorrect password";
-          form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
-          pw.select();
-        }
-      });
-    })();
-  </script>
+  <script src="/assets/site.js"></script>
 </body>
 </html>

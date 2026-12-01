@@ -3,65 +3,58 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Tray — Trishit Dedhia</title>
+  <title>Trishit Dedhia</title>
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#f2f0eb">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect x='5' y='5' width='6' height='6' fill='%23FF4F00'/%3E%3C/svg%3E">
+  <meta name="theme-color" content="#FAFAF8" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0B0B0A" media="(prefers-color-scheme: dark)">
   <script>
-    // Bounce anyone who hasn't unlocked from the landing page.
+    // Anyone who hasn't unlocked from the landing page goes back there.
     try { if (sessionStorage.getItem("tray-unlocked") !== "1") location.replace("/"); } catch (_) { location.replace("/"); }
+    try { var t = sessionStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (_) {}
   </script>
-  <link rel="preconnect" href="https://api.fontshare.com">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@500,700&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/assets/style.css">
 </head>
-<body>
-  <header class="top">
-    <a class="wordmark" href="/">Trishit Dedhia<span>.</span></a>
-    <div class="top-right">
-      <span class="mono muted">Tray / Unlocked</span>
-      <button class="icon-btn" id="lock-btn" type="button" aria-label="Lock the tray and return home">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square" aria-hidden="true">
-          <rect x="5" y="11" width="14" height="10"/>
-          <path d="M8 11V7a4 4 0 0 1 8 0v4"/>
-        </svg>
-      </button>
-    </div>
+<body class="tray">
+  <header class="bar">
+    <a class="name" href="/">Trishit Dedhia</a>
+    <button class="action mono" id="lock-btn" type="button">Lock and leave</button>
   </header>
 
   <main>
-    <section class="tray-head">
-      <h1>Tray<span class="dot">.</span></h1>
-      <p class="rules mono muted">
-        Drop a file to store it. Download anything here.<br>
-        Max 5 items · 100 MB total.<br>
-        When full, the oldest item is removed first.
-      </p>
-    </section>
+    <h1 class="statement rise">The tray.</h1>
+    <details class="how rise">
+      <summary class="mono">How it works</summary>
+      <ul>
+        <li>Five slots, 100 MB in total.</li>
+        <li>When it’s full, the oldest file leaves first to make room.</li>
+        <li>Add a file with the button, or drop it anywhere on this page.</li>
+        <li>“Copy link” gives a download link that works for 7 days.</li>
+        <li>Anyone with the password can see these files.</li>
+      </ul>
+    </details>
 
-    <div class="meter mono">
-      <span class="label" id="used">0 MB / 100 MB</span>
-      <div class="bar-wrap"><div class="bar" id="bar" role="progressbar" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div></div>
-      <span class="count" id="count">0 / 5</span>
+    <div class="meter rise" id="meter">
+      <span class="mono ink-2" id="used">0 of 5 · 0 MB of 100 MB</span>
+      <div class="line" role="progressbar" id="bar" aria-label="Storage used" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
     </div>
 
-    <label class="drop" id="drop">
-      <input type="file" id="file" aria-label="Choose a file to drop in the tray">
-      <span>
-        <strong id="drop-label">Drop a file</strong>
-        <span class="mono muted">or click to browse · up to 100 MB</span>
-      </span>
-    </label>
+    <div class="add rise">
+      <input type="file" id="file">
+      <label for="file" id="add-label">Add a file</label>
+    </div>
 
     <ol class="slots" id="slots" aria-live="polite"></ol>
-  </main>
 
-  <footer class="foot mono muted">
-    <span>Files are shared with anyone who has the password.</span>
-    <span>Tray v1</span>
-  </footer>
+    <section class="also" aria-labelledby="also-head">
+      <h2 class="mono" id="also-head">Also on this site</h2>
+      <ol class="links">
+        <li><span class="idx mono">01</span><a href="https://trishitdedhia.com/music-mesh/">Music Mesh<span class="meta mono">Manage, edit and practise your music.</span></a></li>
+        <li><span class="idx mono">02</span><a href="https://trishitdedhia.com/lousy-engineering/">Lousy Engineering<span class="meta mono">NTU aerospace module notes, in one place.</span></a></li>
+      </ol>
+    </section>
+  </main>
 
   <div class="toast mono" id="toast" role="status"></div>
 
