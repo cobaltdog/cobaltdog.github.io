@@ -16,7 +16,7 @@
   <meta name="theme-color" content="#0B0B0A" media="(prefers-color-scheme: dark)">
   <script>try{var t=sessionStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(_){}</script>
   <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/style.css?v=7">
   <script type="application/ld+json">
   {"@context":"https://schema.org","@type":"Person","name":"Trishit Dedhia","url":"https://trishitdedhia.com/",
    "jobTitle":"Aerospace Engineering Student","affiliation":{"@type":"CollegeOrUniversity","name":"Nanyang Technological University"},
@@ -42,14 +42,17 @@
 
   <nav class="menu" id="menu" aria-label="Menu" inert>
     <ol id="menu-list">
+      <li class="item" id="i-work">
+        <a class="row" href="/experience/"><span class="idx mono">01</span>Experience</a>
+      </li>
       <li class="item" id="i-talk">
-        <button class="row" type="button" aria-expanded="false" aria-controls="talk-detail"><span class="idx mono">01</span>Let’s talk</button>
+        <button class="row" type="button" aria-expanded="false" aria-controls="talk-detail"><span class="idx mono">02</span>Let’s talk</button>
         <div class="detail" id="talk-detail"><div><div class="inner">
           <span><a href="mailto:trishitdedhia@gmail.com">trishitdedhia@gmail.com</a> <button class="copy mono ink-3" type="button" id="copy-email" data-copy="trishitdedhia@gmail.com">copy</button></span>
         </div></div></div>
       </li>
       <li class="item" id="i-tray">
-        <button class="row" type="button" aria-expanded="false" aria-controls="tray-detail"><span class="idx mono">02</span>Open the tray</button>
+        <button class="row" type="button" aria-expanded="false" aria-controls="tray-detail"><span class="idx mono">03</span>Tray<span class="tag mono">(personal)</span></button>
         <div class="detail" id="tray-detail"><div><div class="inner">
           <form class="pw" id="pw-form" novalidate>
             <label for="pw" class="sr-only">Tray password</label>
@@ -58,12 +61,19 @@
           </form>
         </div></div></div>
       </li>
+      <li class="item" id="i-links">
+        <button class="row" type="button" aria-expanded="false" aria-controls="links-detail"><span class="idx mono">04</span>Site links<span class="tag mono">(personal)</span></button>
+        <div class="detail" id="links-detail"><div><div class="inner">
+          <a href="https://trishitdedhia.com/music-mesh/">Music Mesh</a>
+          <a href="https://trishitdedhia.com/lousy-engineering/">Lousy Engineering</a>
+        </div></div></div>
+      </li>
       <li class="item" id="i-lights">
-        <button class="row" type="button" id="lights"><span class="idx mono">03</span><span id="lights-label">Lights off</span></button>
+        <button class="row" type="button" id="lights"><span class="idx mono">05</span><span id="lights-label">Lights off</span></button>
       </li>
     </ol>
   </nav>
 
-  <script src="/assets/site.js"></script>
+  <script src="/assets/site.js?v=8"></script>
 </body>
 </html>

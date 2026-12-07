@@ -149,6 +149,7 @@ main {
 /* Focus follows pointer and keyboard: the rest step back. */
 .menu ol.has-on .item:not(.on) > .row { color: var(--ink-3); }
 
+.item > .row .tag { margin-left: 12px; color: var(--ink-3); align-self: center; }
 .detail {
   display: grid; grid-template-rows: 0fr;
   transition: grid-template-rows .3s ease;
@@ -182,6 +183,47 @@ main {
 .rise:nth-child(3) { animation-delay: 180ms; }
 .rise:nth-child(4) { animation-delay: 270ms; }
 @keyframes rise { to { opacity: 1; transform: none; } }
+
+/* ---------- Experience ---------- */
+.exp main { justify-content: flex-start; padding-top: clamp(40px, 12vh, 140px); padding-bottom: 120px; }
+.entries { margin-top: 0; }
+.part + .part { margin-top: 200px; }
+/* Section heads are labels, not titles: small, spaced-out capitals, so they never compete with an entry's name. */
+.part-head {
+  margin: 0;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.18em;
+  color: var(--ink-2);
+}
+.part .entry:first-of-type { margin-top: 40px; }
+.entry { position: relative; max-width: 600px; margin-top: 112px; }
+.entry h3 { margin: 0; font-size: 19px; font-weight: 500; line-height: 1.35; }
+.entry .idx { position: absolute; left: calc(-1 * var(--gutter) + 18px); top: 7px; color: var(--ink-3); }
+.entry .meta { margin: 6px 0 0; color: var(--ink-2); }
+.entry .lead { margin: 18px 0 0; max-width: 52ch; }
+.entry .figs { margin: 12px 0 0; color: var(--ink-2); }
+.entry details { margin-top: 16px; }
+.entry summary { list-style: none; cursor: pointer; width: fit-content; color: var(--ink-3); transition: color .15s; }
+.entry summary::-webkit-details-marker { display: none; }
+.entry summary:hover, .entry details[open] summary { color: var(--ink-2); }
+.entry ul { list-style: none; margin: 12px 0 0; padding: 0; max-width: 56ch; color: var(--ink-2); }
+.entry li + li { margin-top: 8px; }
+.entry h3, .entry .lead, .entry .meta, .entry .figs, .entry li, .entry .idx { transition: color .3s ease; }
+/* One entry in focus: the one nearest the reader's eye line. */
+.entries.has-on .entry:not(.on) :is(h3, .lead, .meta, .figs, li, summary) { color: var(--ink-3); }
+.entry.on::before {
+  content: ""; width: 6px; height: 6px; background: var(--signal);
+  position: absolute; left: calc(-1 * var(--gutter)); top: 12px;
+}
+.end { margin-top: 140px; }
+.end .cue { margin-top: 16px; }
+.end .resume-mail { margin: 10px 0 0; }
+.end, .end * { transition: color .3s ease; }
+.end.off .support, .end.off .cue, .end.off .resume-mail { color: var(--ink-3); }
+.end.off .cue::before { display: none; }
+.end .resume-mail .copy { margin-left: 10px; color: var(--ink-3); }
+.end .resume-mail .copy:hover, .end .resume-mail .copy:focus-visible { color: var(--ink); }
 
 /* ---------- Tray ---------- */
 .how { margin-top: 14px; }
@@ -222,22 +264,6 @@ main {
 .slots.has-on .slot:not(.on):not(.empty) { color: var(--ink-3); }
 .slots.has-on .slot:not(.on) .meta { color: var(--ink-3); }
 
-.also { margin-top: 72px; max-width: 640px; }
-.also h2 { margin: 0; font-weight: 400; color: var(--ink-3); }
-.links { list-style: none; margin: 12px 0 0; padding: 0; }
-.links li { position: relative; padding: 12px 0; }
-.links .idx { position: absolute; left: calc(-1 * var(--gutter) + 18px); top: 15px; color: var(--ink-3); }
-.links a { display: block; width: fit-content; transition: color .15s; }
-.links .meta { display: block; color: var(--ink-2); transition: color .15s; }
-.links:has(li:hover) li:not(:hover) a,
-.links:has(li:hover) li:not(:hover) .meta,
-.links:has(:focus-visible) li:not(:focus-within) a,
-.links:has(:focus-visible) li:not(:focus-within) .meta { color: var(--ink-3); }
-.links li:hover::before, .links li:focus-within::before {
-  content: ""; width: 6px; height: 6px; background: var(--signal);
-  position: absolute; left: calc(-1 * var(--gutter)); top: 21px;
-}
-
 .dropping::after {
   content: "Let go to add it.";
   position: fixed; inset: 0; z-index: 5;
@@ -267,8 +293,10 @@ main {
   :root { --edge: 0px; --gutter: 0px; }
   main, .menu { padding-left: var(--pad); }
   .item > .row .idx, .slot .idx { position: static; margin-right: 14px; }
-  .slot .idx, .links .idx { display: none; }
-  .links li::before { display: none; }
+  .slot .idx { display: none; }
+  .entry .idx { position: static; display: block; margin-bottom: 6px; }
+  .entry.on::before { display: none; }
+  .entry { margin-top: 88px; }
   .cue::before, .item.on > .row::before, .slot.on::before { display: none; }
   .statement { font-size: 19px; }
   .item > .row { font-size: 19px; }

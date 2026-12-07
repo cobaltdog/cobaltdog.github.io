@@ -4,6 +4,11 @@
   var root = document.documentElement;
   var body = document.body;
 
+  /* ---------- For whoever opens the console ---------- */
+  try {
+    console.log("You opened the console. Nice.");
+  } catch (_) {}
+
   var year = $("year");
   if (year) year.textContent = new Date().getFullYear();
 
@@ -22,6 +27,37 @@
     try { sessionStorage.setItem("theme", next); } catch (_) {}
     labelLights();
   });
+
+  /* ---------- Reading focus ---------- */
+  // The entry nearest the reader's eye line stays bright; the rest step back.
+  var list2 = $("entries");
+  if (list2) {
+    var entries = Array.prototype.slice.call(list2.querySelectorAll(".entry"));
+    var ticking = false;
+    var pick = function () {
+      ticking = false;
+      var line = window.innerHeight * 0.4, best = null, bestD = Infinity;
+      var endEl = document.querySelector(".end");
+      entries.concat(endEl ? [endEl] : []).forEach(function (e) {
+        var r = e.getBoundingClientRect();
+        var d = r.top > line ? r.top - line : (r.bottom < line ? line - r.bottom : 0);
+        if (d < bestD) { bestD = d; best = e; }
+      });
+      if (bestD > window.innerHeight * 0.45) best = null; // nothing near: show all at full contrast
+      // The page can't scroll the closing action up to eye level, so reaching the bottom counts.
+      if (endEl && window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4) best = endEl;
+      // Reaching the end hands focus to the closing action: every entry steps back.
+      var atEnd = !!best && best === endEl;
+      entries.forEach(function (e) { e.classList.toggle("on", e === best); });
+      list2.classList.toggle("has-on", !!best);
+      if (endEl) endEl.classList.toggle("off", !atEnd && !!best);
+    };
+    var onScroll = function () { if (!ticking) { ticking = true; requestAnimationFrame(pick); } };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    entries.forEach(function (e) { e.addEventListener("focusin", function () { entries.forEach(function (x) { x.classList.toggle("on", x === e); }); list2.classList.add("has-on"); }); });
+    pick();
+  }
 
   /* ---------- Menu ---------- */
   var menu = $("menu"), btn = $("menu-btn"), list = $("menu-list");
@@ -80,17 +116,18 @@
     it.querySelector(".row").addEventListener("click", function () { expand(it, !it.classList.contains("open")); });
   });
 
-  /* ---------- Copy email ---------- */
-  var copy = $("copy-email");
-  if (copy) copy.addEventListener("click", function () {
-    var done = function () { copy.textContent = "copied"; setTimeout(function () { copy.textContent = "copy"; }, 1600); };
-    if (navigator.clipboard) navigator.clipboard.writeText(copy.dataset.copy).then(done, function () {});
+  /* ---------- Copy buttons ---------- */
+  Array.prototype.forEach.call(document.querySelectorAll("button.copy[data-copy]"), function (copy) {
+    copy.addEventListener("click", function () {
+      var done = function () { copy.textContent = "copied"; setTimeout(function () { copy.textContent = "copy"; }, 1600); };
+      if (navigator.clipboard) navigator.clipboard.writeText(copy.dataset.copy).then(done, function () {});
+    });
   });
 
   /* ---------- Tray gate ---------- */
   // Client-side gate only. It keeps casual visitors out; it is not security.
   var PASSWORD = "123";
-  var form = $("pw-form"), pw = $("pw"), msg = $("pw-msg");
+  var form = $("pw-form"), pw = $("pw"), msg = $("pw-msg"), misses = 0;
   if (form) form.addEventListener("submit", function (e) {
     e.preventDefault();
     if (pw.value === PASSWORD) {
@@ -98,7 +135,9 @@
       location.href = "/tray/";
       return;
     }
-    msg.textContent = pw.value ? "That’s not it." : "";
+    if (pw.value) misses++;
+    // Wrong a fifth time (and after): reward the persistence, not with the password.
+    msg.textContent = !pw.value ? "" : (misses >= 5 ? "Persistent. I like that. Still no." : "That’s not it.");
     form.classList.remove("shake"); void form.offsetWidth; form.classList.add("shake");
     pw.select();
   });

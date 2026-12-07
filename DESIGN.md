@@ -41,6 +41,7 @@ No headline says this. The visitor works it out from what is missing: no clutter
 - Nothing is large. Sentences top out at 21 px. Body text is 16 px, labels 12 px.
 - Sans text gets slightly tight tracking (−0.01em) and loose leading (1.45).
 - Mono labels get open tracking (+0.04em) and stay lowercase, except proper nouns.
+- Section heads (for example "Right now", "Experience") are the one exception: Mono capitals, tracked +0.18em, in Ink 2. They label a group and must never look like an item's title.
 - Hanging indents: list indices sit in the left gutter, so the text column stays on one vertical line.
 
 ## Layout and focus

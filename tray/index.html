@@ -14,7 +14,7 @@
     try { var t = sessionStorage.getItem("theme"); if (t) document.documentElement.dataset.theme = t; } catch (_) {}
   </script>
   <link rel="preload" href="/assets/fonts/atkinson-hyperlegible-next-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="/assets/style.css">
+  <link rel="stylesheet" href="/assets/style.css?v=7">
 </head>
 <body class="tray">
   <header class="bar">
@@ -47,19 +47,12 @@
 
     <ol class="slots" id="slots" aria-live="polite"></ol>
 
-    <section class="also" aria-labelledby="also-head">
-      <h2 class="mono" id="also-head">Also on this site</h2>
-      <ol class="links">
-        <li><span class="idx mono">01</span><a href="https://trishitdedhia.com/music-mesh/">Music Mesh<span class="meta mono">Manage, edit and practise your music.</span></a></li>
-        <li><span class="idx mono">02</span><a href="https://trishitdedhia.com/lousy-engineering/">Lousy Engineering<span class="meta mono">NTU aerospace module notes, in one place.</span></a></li>
-      </ol>
-    </section>
   </main>
 
   <div class="toast mono" id="toast" role="status"></div>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="/assets/config.js"></script>
-  <script src="/assets/tray.js"></script>
+  <script src="/assets/config.js?v=2"></script>
+  <script src="/assets/tray.js?v=2"></script>
 </body>
 </html>
